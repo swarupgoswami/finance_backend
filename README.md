@@ -4,14 +4,23 @@
 
 ## 🚀 Overview
 
-This is a **backend system for managing financial data** including income and expenses.
+This project is a **secure backend system for managing financial transactions** (income & expenses).
 
-It supports:
+It implements:
 
-* 🔐 Authentication (JWT)
+* 🔐 JWT Authentication
 * 🧠 Role-Based Access Control (RBAC)
+* 🔒 Resource-Level Authorization (ownership checks)
 * 💰 Transaction management (CRUD)
 * 📊 Financial analytics (summary & category breakdown)
+
+---
+
+## 🌐 Live API
+
+👉 https://finance-backend-3zu7.onrender.com
+
+⚠️ Note: Free tier may take ~20–30 seconds to wake up on first request.
 
 ---
 
@@ -39,13 +48,12 @@ src/
  │     └── authMiddleware.js
  ├── models/
  │     ├── User.js
- │     └── Transactions.js
+ │     └── Transaction.js
  ├── routes/
  │     ├── authRoutes.js
  │     ├── transactionRoutes.js
  │     └── testRoutes.js
 server.js
-.env
 ```
 
 ---
@@ -89,7 +97,9 @@ npm run dev
 
 ## 🔐 Authentication Flow
 
-### 🔹 Register → Login → Get Token → Use Token in Protected Routes
+```
+Register → Login → Receive Token → Access Protected APIs
+```
 
 ---
 
@@ -97,19 +107,15 @@ npm run dev
 
 ---
 
-# 🔐 AUTH ROUTES
+## 🔐 AUTH ROUTES
 
 ---
 
-## 🟢 Register User
+### 🟢 Register
 
-### Endpoint
+**POST /api/auth/register**
 
-```
-POST /api/auth/register
-```
-
-### Request Body
+#### Request Body
 
 ```json
 {
@@ -120,12 +126,11 @@ POST /api/auth/register
 }
 ```
 
-### Response
+#### Response
 
 ```json
 {
   "_id": "user_id",
-  "name": "Swarup",
   "email": "swarup@gmail.com",
   "role": "admin"
 }
@@ -133,15 +138,11 @@ POST /api/auth/register
 
 ---
 
-## 🟢 Login User
+### 🟢 Login
 
-### Endpoint
+**POST /api/auth/login**
 
-```
-POST /api/auth/login
-```
-
-### Request Body
+#### Request Body
 
 ```json
 {
@@ -150,7 +151,7 @@ POST /api/auth/login
 }
 ```
 
-### Response
+#### Response
 
 ```json
 {
@@ -166,21 +167,19 @@ POST /api/auth/login
 
 ## 🔐 Authorization Header
 
-All protected routes require:
-
 ```
 Authorization: Bearer <JWT_TOKEN>
 ```
 
 ---
 
-# 🧠 ROLE-BASED ACCESS CONTROL
+## 🧠 Role-Based Access
 
-| Role    | Access                 |
-| ------- | ---------------------- |
-| Admin   | Full access            |
-| Analyst | Create + Read + Update |
-| Viewer  | Read only              |
+| Role    | Permissions          |
+| ------- | -------------------- |
+| Admin   | Full access          |
+| Analyst | Create, Read, Update |
+| Viewer  | Read only            |
 
 ---
 
@@ -188,19 +187,15 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
-## 🟢 Create Transaction
+### 🟢 Create Transaction
 
-### Endpoint
+**POST /api/transactions**
 
-```
-POST /api/transactions
-```
-
-### Access
+#### Access
 
 Admin, Analyst
 
-### Request Body
+#### Body
 
 ```json
 {
@@ -211,66 +206,25 @@ Admin, Analyst
 }
 ```
 
-### Response
-
-```json
-{
-  "_id": "transaction_id",
-  "amount": 500,
-  "type": "expense",
-  "category": "food",
-  "user": "user_id"
-}
-```
-
 ---
 
-## 🟢 Get Transactions
+### 🟢 Get Transactions
 
-### Endpoint
+**GET /api/transactions**
 
-```
-GET /api/transactions
-```
-
-### Access
-
-All roles
-
-### Query Params (optional)
+#### Query Params (optional)
 
 ```
 ?type=expense&category=food&startDate=2026-04-01&endDate=2026-04-10
 ```
 
-### Response
-
-```json
-[
-  {
-    "_id": "transaction_id",
-    "amount": 500,
-    "type": "expense",
-    "category": "food"
-  }
-]
-```
-
 ---
 
-## 🟢 Update Transaction
+### 🟢 Update Transaction
 
-### Endpoint
+**PUT /api/transactions/:id**
 
-```
-PUT /api/transactions/:id
-```
-
-### Access
-
-Admin, Analyst
-
-### Request Body
+#### Body
 
 ```json
 {
@@ -279,41 +233,13 @@ Admin, Analyst
 }
 ```
 
-### Response
-
-```json
-{
-  "_id": "transaction_id",
-  "amount": 1200,
-  "category": "shopping"
-}
-```
-
 ---
 
-## 🟢 Delete Transaction
+### 🟢 Delete Transaction
 
-### Endpoint
+**DELETE /api/transactions/:id**
 
-```
-DELETE /api/transactions/:id
-```
-
-### Access
-
-Admin
-
-### Security
-
-✔ Ownership check implemented
-
-### Response
-
-```json
-{
-  "message": "Transaction deleted"
-}
-```
+✔ Includes ownership check for security
 
 ---
 
@@ -321,15 +247,11 @@ Admin
 
 ---
 
-## 📈 Summary
+### 📈 Summary
 
-### Endpoint
+**GET /api/transactions/summary**
 
-```
-GET /api/transactions/summary
-```
-
-### Response
+#### Response
 
 ```json
 {
@@ -341,15 +263,11 @@ GET /api/transactions/summary
 
 ---
 
-## 📊 Category Breakdown
+### 📊 Category Breakdown
 
-### Endpoint
+**GET /api/transactions/category**
 
-```
-GET /api/transactions/category
-```
-
-### Response
+#### Response
 
 ```json
 [
@@ -365,67 +283,61 @@ GET /api/transactions/category
 * JWT Authentication
 * Password hashing (bcrypt)
 * Role-based authorization
-* Resource-level authorization (ownership checks)
+* Resource-level authorization (ownership check)
 * Protected routes middleware
 
 ---
 
-# 🔄 DATA FLOW (IMPORTANT)
+# 🔄 DATA FLOW
 
 ### 🔹 Auth Flow
 
 ```
-Register → Login → Token → Access APIs
+User → Register/Login → JWT Token → Access APIs
 ```
-
----
 
 ### 🔹 Transaction Flow
 
 ```
-User → Create Transaction → Stored in DB → Retrieved via Filters → Aggregated for Summary
+User → Create Transaction → Store in DB → Fetch with filters → Aggregate for analytics
 ```
-
----
 
 ### 🔹 Authorization Flow
 
 ```
-Request → JWT Verified → Role Checked → Ownership Checked → Access Granted/Denied
+Request → Token Verify → Role Check → Ownership Check → Response
 ```
 
 ---
 
-# 🧪 Testing
+# 🧪 Postman Collection
 
-Use:
+👉 Exported Postman collection included in repo
 
-* Postman
-* Thunder Client
+### How to use:
 
-Include header:
-
-```
-Authorization: Bearer <token>
-```
+1. Open Postman
+2. Click **Import**
+3. Select the JSON file
+4. Use APIs directly
 
 ---
 
 # 📌 Key Highlights
 
 * Clean architecture
-* Scalable design
-* Secure APIs
-* Real-world backend implementation
+* Scalable backend design
+* Secure API implementation
+* Real-world backend features
 
 ---
 
 # 🚀 Future Improvements
 
 * Pagination
+* Sorting
 * Caching
-* File uploads (CSV)
-* Deployment
+* Deployment scaling
 
 ---
 
