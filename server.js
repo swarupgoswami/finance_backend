@@ -1,6 +1,7 @@
 import authRoutes from "./src/routes/authRoutes.js";
 import connectDB from "./src/config/db.js";
 import testRoutes from "./src/routes/testRoutes.js";
+import transactionRoutes from "./src/routes/transactionRoutes.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -18,6 +19,7 @@ connectDB();
 
 app.use("/api/test", testRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/transactions", transactionRoutes);
 app.get("/", (req, res) => {
   res.send("API running...");
 });
